@@ -31,13 +31,40 @@ export function SiteHeader(){
  const [scrolled,setScrolled]=useState(false);
  const pathname=usePathname();
  useEffect(()=>{const fn=()=>setScrolled(window.scrollY>30);window.addEventListener("scroll",fn,{passive:true});return()=>window.removeEventListener("scroll",fn)},[]);
- useEffect(()=>{if(!open)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKeyDown);return()=>document.removeEventListener("keydown",onKeyDown)},[open]);
+ useEffect(()=>{
+  if(!open)return;
+  const previousOverflow=document.body.style.overflow;
+  const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(false)};
+  const closeOnDesktop=()=>{if(window.matchMedia("(min-width: 1024px)").matches)setOpen(false)};
+  document.body.style.overflow="hidden";
+  document.addEventListener("keydown",closeOnEscape);
+  window.addEventListener("resize",closeOnDesktop);
+  return()=>{
+   document.body.style.overflow=previousOverflow;
+   document.removeEventListener("keydown",closeOnEscape);
+   window.removeEventListener("resize",closeOnDesktop);
+  };
+ },[open]);
  const hrefFor=(href:string)=>pathname==="/"?href:`/${href}`;
- return <><header className={`fixed inset-x-0 top-0 z-50 transition-all ${scrolled?"border-b border-white/10 bg-[#1c1c1e]/95 shadow-lg backdrop-blur-xl":"bg-gradient-to-b from-black/70 to-transparent"}`}><div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-8">
-  <Link href="/" aria-label="Golden-Vac, início" className="flex shrink-0 items-center"><img src={publicPath("/logo-golden-vac.png")} alt="Golden-Vac Equipamentos" width="230" height="48" className="h-[38px] w-[170px] object-contain sm:h-[42px] sm:w-[190px] md:h-[48px] md:w-[230px]"/></Link>
-  <nav aria-label="Navegação principal" className="hidden items-center gap-2 sm:flex md:gap-3 xl:gap-5 2xl:gap-7">{nav.map(n=><a className="nav-link" href={hrefFor(n.href)} key={n.href}>{n.label}</a>)}</nav>
-  <div className="flex shrink-0 items-center gap-2 sm:gap-3"><a className="button button-gold hidden xl:inline-flex" href={whatsappUrl()} target="_blank" rel="noreferrer">WhatsApp Carlos <MessageCircle size={16}/></a><button type="button" className="icon-button rounded-md transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e6c65a] sm:hidden" aria-label={open?"Fechar menu":"Abrir menu de navegação"} aria-controls="mobile-navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X aria-hidden="true"/>:<Menu aria-hidden="true"/>}</button></div>
- </div><nav id="mobile-navigation" aria-label="Navegação móvel" aria-hidden={!open} className={`mobile-nav-panel absolute inset-x-0 top-[76px] max-h-[70dvh] overflow-y-auto border-t border-white/10 px-5 py-4 shadow-2xl sm:hidden ${open?"block":"hidden"}`}><div className="grid grid-cols-2 gap-x-4">{nav.map(n=><a onClick={()=>setOpen(false)} className="mobile-nav-link block border-b border-white/10 py-3 text-base font-medium transition" href={hrefFor(n.href)} key={n.href}>{n.label}</a>)}</div><a onClick={()=>setOpen(false)} className="button button-gold mt-4 w-full" href={whatsappUrl()} target="_blank" rel="noreferrer">Falar no WhatsApp <MessageCircle size={17}/></a></nav></header>{open&&<button type="button" aria-label="Fechar menu" onClick={()=>setOpen(false)} className="fixed inset-0 z-40 bg-black/55 sm:hidden"/>}</>;
+ return <>
+  <header className={`fixed inset-x-0 top-0 z-50 ${scrolled?"border-b border-white/10 bg-[#1c1c1e]/95 shadow-lg backdrop-blur-xl":"bg-gradient-to-b from-black/70 to-transparent"}`}>
+   <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-8">
+    <Link href="/" aria-label="Golden-Vac, início" className="flex shrink-0 items-center"><img src={publicPath("/logo-golden-vac.png")} alt="Golden-Vac Equipamentos" width="230" height="48" className="h-[38px] w-[170px] object-contain sm:h-[42px] sm:w-[190px] md:h-[48px] md:w-[230px]"/></Link>
+    <nav aria-label="Navegação principal" className="hidden min-w-0 items-center gap-3 lg:flex xl:gap-5 2xl:gap-7">{nav.map(n=><a className="nav-link whitespace-nowrap" href={hrefFor(n.href)} key={n.href}>{n.label}</a>)}</nav>
+    <div className="flex shrink-0 items-center gap-2">
+     <a className="button-gold hidden min-h-11 items-center justify-center gap-[9px] whitespace-nowrap rounded-[5px] px-[18px] py-[13px] text-[13px] font-bold transition hover:-translate-y-px lg:inline-flex" href={whatsappUrl()} target="_blank" rel="noreferrer">WhatsApp Carlos <MessageCircle size={16}/></a>
+     <button type="button" className="grid h-11 w-11 place-items-center rounded-md text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e6c65a] lg:hidden" aria-label={open?"Fechar menu":"Abrir menu"} aria-controls="mobile-navigation" aria-expanded={open} onClick={()=>setOpen(value=>!value)}>{open?<X aria-hidden="true"/>:<Menu aria-hidden="true"/>}</button>
+    </div>
+   </div>
+   <nav id="mobile-navigation" aria-label="Navegação móvel" aria-hidden={!open} className={`absolute inset-x-0 top-full z-[60] max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-white/10 bg-[#1c1c1e] px-5 py-4 shadow-2xl lg:hidden ${open?"block":"hidden"}`}>
+    <div className="grid grid-cols-2 gap-x-4">
+     {nav.map(n=><a onClick={()=>setOpen(false)} className="mobile-nav-link flex min-h-11 items-center border-b border-white/10 py-3 text-base font-medium transition" href={hrefFor(n.href)} key={n.href}>{n.label}</a>)}
+    </div>
+    <a onClick={()=>setOpen(false)} className="button button-gold mt-4 min-h-11 w-full" href={whatsappUrl()} target="_blank" rel="noreferrer">Falar no WhatsApp <MessageCircle size={17}/></a>
+   </nav>
+  </header>
+  {open&&<button type="button" aria-label="Fechar menu" onClick={()=>setOpen(false)} className="fixed inset-0 z-40 bg-black/55 lg:hidden"/>}
+ </>;
 }
 
 function Reveal({children,className=""}:{children:ReactNode;className?:string}){const reduce=useReducedMotion();return <motion.div className={className} initial={reduce?false:{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.55,ease:"easeOut"}}>{children}</motion.div>}
