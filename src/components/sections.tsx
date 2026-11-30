@@ -73,7 +73,70 @@ function SectionTitle({label,title,desc,light=false}:{label:string;title:string;
 
 export function Hero(){return <section className="hero relative flex min-h-[760px] items-center overflow-hidden bg-[#1c1c1e] pt-24 text-white"><div className="absolute inset-0"><Picture src="/galeria/trabalho-05.jpg" alt="Caminhão combinado Golden-Vac vermelho em frente à fábrica" priority sizes="100vw"/><div className="absolute inset-0 bg-gradient-to-r from-[#171719] via-[#171719]/90 to-[#171719]/48"/><div className="absolute inset-0 bg-gradient-to-t from-[#171719] via-transparent to-black/20"/></div><div className="relative mx-auto grid w-full max-w-7xl gap-12 px-5 pb-20 pt-16 lg:grid-cols-[1.1fr_.9fr] lg:items-center lg:px-8"><div className="max-w-3xl"><Eyebrow light>ENGENHARIA PARA SANEAMENTO</Eyebrow><h1 className="display-title mt-4">{site.slogan}</h1><p className="mt-6 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8">Fabricação, reforma e manutenção de caminhões combinados, sistemas de sucção e hidrojateamento para saneamento e limpeza urbana, direto da fábrica em Goiânia.</p><div className="mt-8 flex flex-wrap gap-3"><a className="button button-gold" href={whatsappUrl()} target="_blank" rel="noreferrer"><span className="hidden md:inline">WhatsApp Carlos</span><span className="md:hidden">Falar no WhatsApp</span><MessageCircle size={17}/></a><a className="button button-outline" href="#equipamentos">Ver equipamentos <ArrowDown size={16}/></a></div></div><div className="hidden lg:block"><div className="ml-auto max-w-[390px] border-l border-[#c9a227]/70 py-2 pl-7"><span className="text-xs font-bold tracking-[.18em] text-[#e6c65a]">DIRETO DA FÁBRICA</span><p className="mt-3 text-2xl font-semibold leading-snug">Soluções construídas para manter sua operação em movimento.</p><p className="mt-4 text-sm leading-6 text-white/55">Conheça nossos equipamentos e fale com nosso time comercial.</p></div></div></div><div className="hero-benefits relative mx-auto grid w-full max-w-7xl grid-cols-2 gap-4 px-5 pb-10 sm:grid-cols-4 lg:px-8">{heroBenefits.map((b,i)=><div className="flex items-start gap-3 border-t border-white/20 pt-4" key={b}><span className="text-[#d4b13b]">{[<Factory key="f"/>,<Truck key="t"/>,<Wrench key="w"/>,<ShieldCheck key="s"/>][i]}</span><span className="text-xs leading-5 text-white/70">{b}</span></div>)}</div></section>}
 
-export function EquipmentSection(){return <section className="section-pad bg-white" id="equipamentos"><div className="container"><SectionTitle label="NOSSO PORTFÓLIO" title="Equipamentos para o trabalho de cada dia" desc="Soluções para saneamento, limpeza urbana e operações industriais. Consulte nossa equipe para especificações e configuração sob medida."/><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{equipamentos.map((e,i)=><Reveal key={e.slug}><article className="product-card group"><Link href={`/equipamentos/${e.slug}/`} className="relative block aspect-[4/3] overflow-hidden bg-[#252528]"><Picture src={e.fotos[0]||"/placeholders/equipment.svg"} alt={`Placeholder: ${e.nome}`} className="h-full transition duration-500 group-hover:scale-[1.03]"/><span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">{e.categoria}</span></Link><div className="p-5"><h3 className="font-display text-2xl font-bold text-[#202023]">{e.nome}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-[#69696d]">{e.resumo}</p>{e.specs.length>0&&<div className="my-5 grid grid-cols-2 gap-2 border-y border-[#ececea] py-3">{e.specs.slice(0,2).map(s=><div key={s.rotulo}><small className="block text-[10px] uppercase tracking-wide text-[#89898d]">{s.rotulo}</small><span className="mt-1 block text-xs font-semibold text-[#333337]">{s.valor}</span></div>)}</div>}<div className="flex items-center justify-between gap-2"><Link className="text-sm font-semibold text-[#775d0f] hover:text-[#b18b16]" href={`/equipamentos/${e.slug}/`}>Ver detalhes <ArrowUpRight className="ml-1 inline" size={14}/></Link><a className="button button-dark px-3 py-2 text-xs" href={whatsappUrl(undefined,`Olá! Tenho interesse no ${e.nome}.`)} target="_blank" rel="noreferrer">Pedir orçamento</a></div></div></article></Reveal>)}</div></div></section>}
+export function EquipmentSection() {
+  return (
+    <section className="section-pad bg-white" id="equipamentos">
+      <div className="container">
+        <SectionTitle
+          label="NOSSO PORTFÓLIO"
+          title="Equipamentos para o trabalho de cada dia"
+          desc="Soluções para saneamento, limpeza urbana e operações industriais. Consulte nossa equipe para especificações e configuração sob medida."
+        />
+        <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {equipamentos.map((e) => (
+            <Reveal key={e.slug} className="h-full">
+              <article className="product-card group flex h-full flex-col">
+                <Link
+                  href={`/equipamentos/${e.slug}/`}
+                  className="relative block aspect-[4/3] overflow-hidden bg-[#252528]"
+                >
+                  <Picture
+                    src={e.fotos[0] || "/placeholders/equipment.svg"}
+                    alt={`Placeholder: ${e.nome}`}
+                    className="h-full transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                    {e.categoria}
+                  </span>
+                </Link>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-2xl font-bold text-[#202023]">{e.nome}</h3>
+                  <p className="mt-2 min-h-12 text-sm leading-6 text-[#69696d]">{e.resumo}</p>
+                  {e.specs.length > 0 && (
+                    <div className="mt-auto mb-5 grid grid-cols-3 gap-2 border-y border-[#ececea] py-3">
+                      {e.specs.slice(0, 3).map((s) => (
+                        <div key={s.rotulo}>
+                          <small className="block text-[10px] uppercase tracking-wide text-[#89898d]">{s.rotulo}</small>
+                          <span className="mt-1 block text-xs font-semibold text-[#333337]">{s.valor}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-auto flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <Link
+                      className="min-h-11 inline-flex items-center text-sm font-semibold text-[#775d0f] hover:text-[#b18b16]"
+                      href={`/equipamentos/${e.slug}/`}
+                    >
+                      Ver detalhes <ArrowUpRight className="ml-1 inline" size={14} />
+                    </Link>
+                    <a
+                      className="button button-dark w-full px-3 py-2 text-xs sm:w-auto"
+                      href={whatsappUrl(undefined, `Olá! Tenho interesse no ${e.nome}.`)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Pedir orçamento
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function ServicesSection(){return <section id="servicos" className="section-pad bg-[#f4f4f2]"><div className="container"><SectionTitle label="O QUE FAZEMOS" title="Do projeto ao pós-venda" desc="Apoio próximo para sua operação, desde a escolha da solução até a manutenção da frota."/><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{services.map(({title,copy,icon})=><Reveal key={title}><article className="service-card"><span className="service-icon"><BrandIcon name={icon} size={25}/></span><h3 className="mt-6 font-display text-2xl font-bold text-[#252528]">{title}</h3><p className="mt-2 text-sm leading-6 text-[#66666b]">{copy}</p></article></Reveal>)}</div></div></section>}
 
