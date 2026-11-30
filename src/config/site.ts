@@ -15,6 +15,11 @@ export const site = {
   mapsEmbedUrl: "https://maps.google.com/maps?q=-16.6141125,-49.3615819&z=17&output=embed",
   mapsLink: "https://www.google.com/maps/place/Golden+Vac/@-16.6141125,-49.3641622,17z/data=!3m1!4b1!4m6!3m5!1s0x935ef54e8d2ba0ab:0x256c10d7f4678239!8m2!3d-16.6141125!4d-49.3615819!16s%2Fg%2F11y7d60m3d",
   coordinates: { latitude: -16.6141125, longitude: -49.3615819 },
+  emails: [
+    { label: "Contato", address: "contato@goldenvacequipamentos.com.br" },
+    { label: "Comercial", address: "comercial@goldenvacequipamentos.com.br" },
+  ],
+  hours: "Segunda a sexta, 8h às 18h",
   instagram: "https://www.instagram.com/golden_vac_/",
   finame: false,
   formspreeId: "",
