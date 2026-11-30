@@ -1,70 +1,70 @@
 # Golden-Vac Equipamentos
 
-Site institucional em Next.js App Router, TypeScript e Tailwind CSS, configurado para exportação estática. O site apresenta os equipamentos, serviços, trabalhos, informações institucionais e canais de orçamento.
+Site institucional em Next.js, exportado como arquivos estáticos para hospedagem Apache/cPanel. O domínio configurado é `https://goldenvacequipamentos.com.br`.
 
-## Preparar e executar
+## Preparar e gerar o site
 
-Requer Node.js 20.9 ou superior e pnpm 11.25.0. Instale as dependências e inicie o modo local:
+Requer Node.js 22 ou superior e pnpm 11.25.0. Na pasta do projeto:
 
-```bash
+```powershell
 pnpm install
 pnpm dev
-```
-
-O build estático é criado em `out/`:
-
-```bash
 pnpm build
 ```
 
-Envie o conteúdo da pasta `out/` para a raiz pública da hospedagem. Não é necessário manter um servidor Node em produção. O script de build cria os placeholders e converte imagens JPEG/PNG adicionadas às pastas de fotos em WebP responsivo.
+O build cria `out/`, já pronto para hospedagem. Envie **o conteúdo** dessa pasta para a pasta pública do domínio no cPanel (normalmente `public_html/`). O arquivo `out/.htaccess` força HTTPS, configura a página 404 e ativa cache para imagens, vídeo, CSS e JavaScript. Não é necessário manter um servidor Node.js na hospedagem.
 
-## Publicar pelo GitHub Pages
+O workflow do GitHub Actions roda o build e disponibiliza `out/` como artefato chamado `goldenvac-hostgator`; ele não publica o site no GitHub Pages.
 
-O workflow em `.github/workflows/deploy-pages.yml` gera o site e publica a pasta `out/` quando houver envio para `main` ou `master` (ou execução manual pela aba **Actions**). Para ativar:
+## Imagens e vídeos
 
-1. Envie este projeto para um repositório GitHub.
-2. No repositório, abra **Settings → Pages** e escolha **GitHub Actions** como origem de publicação.
-3. Envie uma alteração para `main` ou `master` e acompanhe a execução em **Actions**. Ao terminar, o GitHub mostrará o endereço publicado.
+- As 28 fotos originais estão em `public/galeria/`; o build cria versões WebP responsivas em `public/galeria/optimized/` e exclui os JPEG/PNG originais de `out/`.
+- Para adicionar fotos, coloque os arquivos em `public/galeria/` e cadastre-os em `src/data/galeria.ts`.
+- O vídeo “Projetos sob medida” e seu poster e legendas ficam em `public/video/`. Os textos da seção estão em `src/data/sob-medida.ts`.
+- O arquivo de legendas contém sete blocos distribuídos proporcionalmente ao longo de 29 segundos. Para ajustar a sincronização, edite os tempos de entrada e saída no arquivo `public/video/sob-medida.vtt`, usando o áudio como referência e mantendo no máximo duas linhas por bloco.
 
-O workflow instala a versão travada pelo `pnpm-lock.yaml`, configura o caminho base para repositórios de projeto (`usuario.github.io/nome-do-repositorio`) e também funciona em um repositório de site de usuário (`usuario.github.io`).
+Para recomprimir um vídeo vertical para H.264, 720p, com áudio AAC a 96 kb/s e início rápido pela web, ajustando a saída para ficar abaixo de 2 MB:
 
-## Atualizar os dados
+```powershell
+ffmpeg -i entrada.mp4 -vf "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,format=yuv420p" -c:v libx264 -preset veryfast -crf 28 -c:a aac -b:a 96k -movflags +faststart saida.mp4
+```
 
-- **Logo:** o arquivo de marca transparente `public/logo-golden-vac.png` é usado no cabeçalho e no rodapé. Atualize também o texto alternativo se a marca ou o nome mudar.
-- **Telefones, e-mail, endereço, redes, cobertura e FINAME:** edite `src/config/site.ts`. Confirme os comentários `TODO` antes de publicar. A seção FINAME aparece apenas quando `finame` é `true`.
-- **Equipamento:** inclua um item em `src/data/equipamentos.ts`, com slug, resumo, specs, fotos e aplicações. Use “Consulte” em qualquer especificação ainda não confirmada. A página individual e sua rota estática são geradas a partir da lista.
-- **Fotos da galeria:** os 16 arquivos recebidos estão em `public/galeria/`; os originais também permanecem na pasta `FOTOSEVIDEOS/`. Para novas fotos, coloque os arquivos em `public/galeria/` e adicione um item em `src/data/galeria.ts`, com texto alternativo descritivo, categoria e equipamento. Use caminhos como `/galeria/foto-entrega.jpg`. No build, são geradas versões WebP em 640, 1280 e 1920 px e servidas por `srcset`; SVGs e vídeos locais podem ser cadastrados diretamente. Fotos de equipamentos podem ficar em `public/equipamentos/`.
-- **Projetos sob medida:** os textos e itens ficam em `src/data/sob-medida.ts`. O vídeo, poster e legendas ficam em `public/video/`. A origem recebida em `FOTOSEVIDEOS/V1.mp4` tinha 24,17 segundos; o arquivo final foi ajustado para cerca de 29 segundos, preservando o tom da narração, para acompanhar o VTT e o VideoObject. Para repetir a preparação dessa origem com H.264, áudio AAC e carregamento progressivo:
+Se o áudio não for necessário, troque `-c:a aac -b:a 96k` por `-an`. Confira o tamanho do arquivo gerado; se ainda passar de 2 MB, aumente o CRF gradualmente. Para gerar poster WebP a partir do primeiro segundo:
 
-  ```bash
-  ffmpeg -i FOTOSEVIDEOS/V1.mp4 -vf "setpts=29/24.169116*PTS,scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,format=yuv420p" -af "atempo=24.169116/29" -c:v libx264 -preset veryfast -crf 28 -maxrate 410k -bufsize 820k -c:a aac -b:a 96k -t 29 -movflags +faststart public/video/sob-medida.mp4
-  ```
+```powershell
+ffmpeg -ss 1 -i saida.mp4 -frames:v 1 -c:v libwebp -quality 76 poster.webp
+```
 
-  O comando acima foi ajustado para esta origem e gerou um arquivo de 1,44 MB. Para outro vídeo, substitua a entrada e atualize os fatores de `setpts` e `atempo` com a duração obtida pelo `ffprobe`; confira o tamanho final e, se passar de 2 MB, aumente o CRF gradualmente. Para extrair o poster do primeiro segundo:
+## Dados do site
 
-  ```bash
-  ffmpeg -ss 1 -i public/video/sob-medida.mp4 -frames:v 1 -c:v libwebp -quality 82 public/video/sob-medida-poster.webp
-  ```
+- **Contatos e localização:** `src/config/site.ts`.
+- **Equipamentos e especificações confirmadas:** `src/data/equipamentos.ts`.
+- **Serviços, etapas e FAQ:** `src/data/site-content.ts`.
+- **Itens da galeria:** `src/data/galeria.ts`.
+- **Política de privacidade:** `src/app/politica-de-privacidade/page.tsx`.
 
-  As legendas estão em `public/video/sob-medida.vtt`. Para ajustar a sincronização, edite os horários de início e fim dos sete blocos, distribuindo-os conforme a duração das frases dentro dos 29 segundos. Mantenha cada bloco com no máximo duas linhas.
-- **Textos de serviços, segmentos, etapas e FAQ:** edite `src/data/site-content.ts` e remova/atualize os `TODO` após confirmação interna.
-- **Envio complementar do formulário:** preencha `formspreeId` em `src/config/site.ts`. O pedido continua sendo preparado para envio pelo WhatsApp.
+O formulário organiza os dados e os inclui na mensagem enviada pelo WhatsApp. O campo “Aplicação principal” é opcional.
 
-## Antes de publicar
+## Publicar no cPanel
 
-Confirme os itens marcados `TODO` em `src/config/site.ts` e `src/data/site-content.ts`, substitua placeholders por fotos autorizadas e revise o endereço completo e a política de privacidade. O formulário é enviado ao WhatsApp configurado; só há envio complementar ao Formspree quando um ID é definido.
+1. Rode `pnpm build` ou baixe o artefato `goldenvac-hostgator` no GitHub Actions.
+2. Para criar um ZIP com `index.html` e `.htaccess` diretamente na raiz do arquivo, use no PowerShell:
+
+   ```powershell
+   $paths = Get-ChildItem -Force out | Select-Object -ExpandProperty FullName
+   Compress-Archive -Path $paths -DestinationPath goldenvac-hostgator.zip -Force
+   ```
+
+3. Envie o conteúdo do ZIP para a raiz pública do domínio no Gerenciador de Arquivos do cPanel.
+4. No painel HostGator, confirme o apontamento DNS do domínio e ative o certificado SSL. Depois, confira a página inicial, os três equipamentos, a política de privacidade e `https://goldenvacequipamentos.com.br/sitemap.xml`.
 
 ## Estrutura principal
 
 ```text
-src/
-  app/                    páginas, metadata, sitemap e robots
-  components/             seções, navegação, galeria e formulários
-  config/site.ts          dados da empresa e contatos
-  data/                   equipamentos, galeria e conteúdo das seções
-public/
-  galeria/                fotos de trabalhos
-  equipamentos/           fotos de produtos
-scripts/                  geração dos placeholders e conversão WebP
+src/app/                 páginas, metadados, sitemap e robots
+src/components/          seções, navegação, galeria e formulário
+src/config/site.ts       contatos, domínio e localização
+src/data/                conteúdo das seções, equipamentos e galeria
+public/                  marca, fotos, vídeos, legendas e .htaccess
+scripts/                 conversão de imagens e limpeza da exportação
 ```

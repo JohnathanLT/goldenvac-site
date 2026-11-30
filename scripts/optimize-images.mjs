@@ -21,7 +21,7 @@ for (const dir of ['public/galeria','public/equipamentos']) {
     await fs.mkdir(path.join(abs,'optimized'), {recursive:true});
     const meta=await sharp(input).metadata();
     for(const width of [640,1280,1920]) {
-      await sharp(input).resize({width,withoutEnlargement:false}).webp({quality:82,effort:5}).toFile(path.join(abs,'optimized',`${stem}-${width}.webp`));
+      await sharp(input).resize({width,withoutEnlargement:false}).webp({quality:76,effort:5}).toFile(path.join(abs,'optimized',`${stem}-${width}.webp`));
     }
   }
 }

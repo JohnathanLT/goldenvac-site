@@ -5,7 +5,7 @@
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "dev": "node scripts/optimize-images.mjs && next dev",
-    "build": "node scripts/optimize-images.mjs && next build",
+    "build": "node scripts/optimize-images.mjs && next build --webpack && node scripts/clean-export.mjs",
     "lint": "eslint ."
   },
   "dependencies": {

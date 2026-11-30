@@ -2,6 +2,8 @@ node_modules/
 .pnpm-store/
 .next/
 out/
+goldenvac-publicacao-*.zip
+goldenvac-hostgator.zip
 public/galeria/optimized/
 FOTOSEVIDEOS/
 .env
